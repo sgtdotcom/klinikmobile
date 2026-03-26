@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Klinik Andromeda</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#2d6a4f;--green2:#40916c;--green3:#74c69d;--green4:#d1fae5;
+  --warn:#e76f51;--gold:#b5838d;
+  --bg:#f4f1ec;--card:#fff;--text:#1a1a2e;--muted:#6b7280;--border:#e2ddd5;
+  --r:14px;--shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+
+/* HEADER */
+.hdr{background:var(--green);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.hdr-logo{font-size:1.1rem;font-weight:700;flex:1}
+.hdr-logo span{color:var(--green3)}
+.hdr-time{font-size:0.75rem;opacity:0.8}
+.hdr-notif{position:relative;cursor:pointer}
+.hdr-notif-badge{position:absolute;top:-4px;right:-4px;background:var(--warn);color:#fff;font-size:0.6rem;font-weight:700;padding:1px 5px;border-radius:20px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;color:var(--muted);font-size:0.62rem;font-weight:500;transition:color .2s;position:relative}
+.bnav-item.active{color:var(--green)}
+.bnav-item.active .bnav-icon{background:var(--green4);border-radius:20px}
+.bnav-icon{font-size:1.3rem;padding:2px 12px;transition:background .2s}
+.bnav-badge{position:absolute;top:4px;right:18px;background:var(--warn);color:#fff;font-size:0.55rem;font-weight:700;padding:1px 4px;border-radius:10px;min-width:14px;text-align:center}
+
+/* PAGES */
+.page{display:none;padding:14px 14px 90px}
+.page.active{display:block;animation:fadein .25s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;border:1px solid var(--border);margin-bottom:12px}
+.card-title{font-size:0.85rem;font-weight:700;color:var(--green);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--card);border-radius:12px;padding:14px 12px;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.g::before{background:var(--green2)}
+.stat-card.t::before{background:var(--green3)}
+.stat-card.o::before{background:var(--warn)}
+.stat-card.p::before{background:var(--gold)}
+.stat-lbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat-val{font-size:1.7rem;font-weight:700;color:var(--text);margin:2px 0}
+.stat-sub{font-size:0.65rem;color:var(--muted)}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:0.72rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.form-group input,.form-group select,.form-group textarea{
+  width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;
+  font-size:0.9rem;font-family:inherit;background:#fff;color:var(--text);outline:none;
+  -webkit-appearance:none;appearance:none
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green2)}
+.form-group textarea{resize:vertical;min-height:70px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 18px;border-radius:10px;border:none;cursor:pointer;font-size:0.875rem;font-weight:600;font-family:inherit;transition:all .2s;width:100%}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:active{background:var(--green2);transform:scale(.98)}
+.btn-outline{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn-outline:active{background:var(--green);color:#fff}
+.btn-warn{background:var(--warn);color:#fff}
+.btn-sm{padding:7px 14px;font-size:0.78rem;width:auto}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn-row .btn{flex:1}
+
+/* JENIS TOGGLE */
+.jenis-row{display:flex;gap:8px;margin-bottom:14px}
+.jenis-btn{flex:1;padding:10px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--muted);font-size:0.82rem;font-weight:600;cursor:pointer;text-align:center;transition:all .2s;font-family:inherit}
+.jenis-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+
+/* PILLS */
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:0.68rem;font-weight:700}
+.pill-green{background:#d1fae5;color:#065f46}
+.pill-yellow{background:#fef3c7;color:#92400e}
+.pill-red{background:#fee2e2;color:#991b1b}
+.pill-blue{background:#dbeafe;color:#1e40af}
+.pill-orange{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+
+/* ANTRIAN CARDS */
+.antrian-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.antrian-item:last-child{border-bottom:none}
+.antrian-num{font-size:1.5rem;font-weight:800;color:var(--green);min-width:42px;text-align:center}
+.antrian-info{flex:1;min-width:0}
+.antrian-name{font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.antrian-meta{font-size:0.72rem;color:var(--muted);margin-top:2px}
+.antrian-action{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+
+/* SEARCH */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:1rem;pointer-events:none}
+.search-results{background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-top:6px;box-shadow:var(--shadow)}
+.search-result-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.search-result-item:last-child{border-bottom:none}
+.search-result-item:active{background:var(--bg)}
+.sri-avatar{width:36px;height:36px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.sri-name{font-weight:600;font-size:0.875rem}
+.sri-meta{font-size:0.7rem;color:var(--muted);margin-top:1px}
+.sri-rm{margin-left:auto;font-size:0.68rem;font-weight:700;color:var(--green);background:var(--green4);padding:2px 8px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+
+/* PASIEN TERPILIH */
+.pasien-box{background:linear-gradient(135deg,rgba(45,106,79,.06),rgba(116,198,157,.12));border:1.5px solid var(--green3);border-radius:12px;padding:12px;margin-bottom:12px}
+.pasien-box-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pasien-avatar{width:40px;height:40px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.pasien-nama{font-weight:700;font-size:.95rem}
+.pasien-sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+/* VITAL BOX */
+.vital-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.vital-box{background:var(--bg);border-radius:10px;padding:10px 6px;text-align:center;border:1px solid var(--border)}
+.vital-val{font-size:1.05rem;font-weight:700;color:var(--green)}
+.vital-lbl{font-size:.6rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+
+/* PAKET */
+.paket-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.paket-card{border:2px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.paket-card.selected{border-color:var(--green);background:var(--green4)}
+.paket-card:active{transform:scale(.97)}
+.paket-num{font-size:1.3rem;font-weight:800;color:var(--text)}
+.paket-obat-lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.paket-price{font-size:.75rem;font-weight:700;color:var(--green);margin-top:4px}
+.paket-check{display:none;font-size:.65rem;font-weight:700;color:var(--green);margin-top:4px}
+.paket-card.selected .paket-check{display:block}
+
+/* BILLING BOX */
+.billing-box{background:linear-gradient(135deg,var(--green),var(--green2));border-radius:12px;padding:14px 16px;color:#fff;margin-bottom:12px}
+.billing-label{font-size:.68rem;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
+.billing-total{font-size:1.6rem;font-weight:800;margin:2px 0}
+.billing-detail{font-size:.7rem;opacity:.8}
+
+/* RESEP ITEM */
+.resep-obat-item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--border)}
+.resep-obat-item:last-child{border-bottom:none}
+.roi-name{flex:1;font-weight:600;font-size:.82rem}
+.roi-meta{font-size:.7rem;color:var(--muted)}
+.roi-khusus{display:inline-block;background:#fef3c7;color:#92400e;font-size:.6rem;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:4px;border:1px solid #fcd34d}
+
+/* RIWAYAT */
+.riwayat-item{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.riwayat-header{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--bg);cursor:pointer}
+.riwayat-num{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0}
+.riwayat-icd{font-weight:600;font-size:.82rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.riwayat-tgl{font-size:.68rem;color:var(--muted);white-space:nowrap}
+.riwayat-body{padding:10px 12px;border-top:1px dashed var(--border);background:#fff}
+.rv-label{font-size:.65rem;font-weight:700;color:var(--green2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.rv-content{font-size:.78rem;line-height:1.5;color:var(--text);background:var(--bg);padding:7px 9px;border-radius:8px;border-left:3px solid var(--green3);margin-bottom:8px}
+.obat-pill{display:inline-block;background:var(--green4);color:#065f46;font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:12px;margin:2px 3px 2px 0}
+
+/* INVOICE */
+.invoice-hdr{background:var(--green);color:#fff;border-radius:12px 12px 0 0;padding:14px 16px;text-align:center}
+.invoice-body{background:#fff;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:14px 16px}
+.invoice-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--border);font-size:.82rem}
+.invoice-row:last-child{border-bottom:none}
+.invoice-total{display:flex;justify-content:space-between;padding:10px 0;border-top:2px solid var(--green);margin-top:6px;font-weight:700}
+.invoice-total-val{font-size:1.1rem;color:var(--green)}
+
+/* STOK TABLE */
+.stok-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.stok-item:last-child{border-bottom:none}
+.stok-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.stok-info{flex:1;min-width:0}
+.stok-name{font-weight:600;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stok-sub{font-size:.68rem;color:var(--muted);margin-top:1px}
+.stok-num{font-weight:700;font-size:.85rem;text-align:right;flex-shrink:0}
+
+/* TOAST */
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:#fff;padding:10px 20px;border-radius:50px;font-size:.82rem;font-weight:600;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* SECTION TITLE */
+.sec-title{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;margin-top:4px}
+
+/* EMPTY */
+.empty{text-align:center;padding:32px 20px;color:var(--muted)}
+.empty-icon{font-size:2rem;margin-bottom:8px}
+.empty-text{font-size:.82rem}
+
+/* MODAL (sheet style) */
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end}
+.sheet-overlay.open{display:flex;animation:fadein .2s}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;max-height:85vh;overflow-y:auto}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px}
+.sheet-title{font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--green)}
+
+/* TIKET */
+.tiket{background:#fff;border:2px dashed var(--green3);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+.tiket-klinik{font-weight:700;font-size:.85rem;color:var(--green)}
+.tiket-sub{font-size:.68rem;color:var(--muted);margin-bottom:10px}
+.tiket-no{font-size:3.5rem;font-weight:900;color:var(--green);line-height:1}
+.tiket-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.tiket-info{display:flex;justify-content:space-between;font-size:.72rem;padding:5px 0;border-bottom:1px dashed var(--border)}
+.tiket-info:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-logo">🏥 Klinik <span>Andromeda</span></div>
+  <div class="hdr-time" id="hdr-clock"></div>
+  <div class="hdr-notif" onclick="showToast('🔔 2 notifikasi baru')">
+    🔔<span class="hdr-notif-badge" id="notif-badge">2</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: DASHBOARD
+════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="stat-grid">
+    <div class="stat-card g">
+      <div class="stat-lbl">Pasien Hari Ini</div>
+      <div class="stat-val" id="st-total">0</div>
+      <div class="stat-sub">Terdaftar</div>
+    </div>
+    <div class="stat-card t">
+      <div class="stat-lbl">Antrian Aktif</div>
+      <div class="stat-val" id="st-antrian">0</div>
+      <div class="stat-sub">Menunggu</div>
+    </div>
+    <div class="stat-card o">
+      <div class="stat-lbl">Resep Pending</div>
+      <div class="stat-val" id="st-resep">0</div>
+      <div class="stat-sub">Di apotek</div>
+    </div>
+    <div class="stat-card p">
+      <div class="stat-lbl">Selesai</div>
+      <div class="stat-val" id="st-selesai">0</div>
+      <div class="stat-sub">Pulang</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Antrian Terdekat</div>
+  <div class="card" id="dash-antrian">
+    <div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">Belum ada antrian</div></div>
+  </div>
+
+  <div class="sec-title">Resep Menunggu</div>
+  <div class="card" id="dash-resep">
+    <div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Apotek clear</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: PENDAFTARAN
+════════════════════════════════════════════ -->
+<div class="page" id="page-daftar">
+  <div class="card">
+    <div class="card-title">📝 Form Pendaftaran</div>
+    <div class="jenis-row">
+      <button class="jenis-btn active" id="jbaru" onclick="setJenis('baru')">🆕 Pasien Baru</button>
+      <button class="jenis-btn" id="jlama" onclick="setJenis('lama')">🔁 Pasien Lama</button>
+    </div>
+
+    <!-- CARI PASIEN LAMA -->
+    <div id="cari-section" style="display:none;margin-bottom:14px;">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="cari-lama-input" placeholder="Ketik nama atau NIK..." oninput="cariPasien()">
+      </div>
+      <div id="cari-results"></div>
+      <div id="pasien-box" style="display:none;" class="pasien-box">
+        <div class="pasien-box-top">
+          <div class="pasien-avatar" id="pb-avatar">👤</div>
+          <div>
+            <div class="pasien-nama" id="pb-nama"></div>
+            <div class="pasien-sub" id="pb-sub"></div>
+          </div>
+          <button onclick="batalPilih()" style="background:none;border:none;cursor:pointer;font-size:.75rem;color:var(--muted);margin-left:auto">✕ Ganti</button>
+        </div>
+        <div id="pb-riwayat"></div>
+      </div>
+    </div>
+
+    <!-- FORM DATA -->
+    <div id="form-section">
+      <div class="form-group">
+        <label>Nama Lengkap *</label>
+        <input type="text" id="f-nama" placeholder="Nama pasien">
+      </div>
+      <div class="form-group">
+        <label>NIK</label>
+        <input type="text" id="f-nik" inputmode="numeric" placeholder="16 digit NIK">
+      </div>
+      <div class="form-group">
+        <label>Tgl Lahir</label>
+        <input type="date" id="f-tgl">
+      </div>
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select id="f-jk">
+          <option>Laki-laki</option>
+          <option>Perempuan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>No. HP</label>
+        <input type="tel" id="f-hp" placeholder="08xx...">
+      </div>
+      <div class="form-group">
+        <label>Penjamin</label>
+        <select id="f-penjamin">
+          <option>Umum / Pribadi</option>
+          <option>BPJS Kesehatan</option>
+          <option>Asuransi Swasta</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Keluhan Utama *</label>
+        <textarea id="f-keluhan" placeholder="Keluhan yang dirasakan..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Dokter Tujuan</label>
+        <select id="f-dokter">
+          <option>dr. Andre (Umum)</option>
+          <option>dr. Mega (Umum)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Prioritas</label>
+        <select id="f-prioritas">
+          <option value="normal">Normal</option>
+          <option value="urgent">🚨 Urgent / Darurat</option>
+          <option value="lansia">👴 Lansia / Disabilitas</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="daftarkan()">✅ Daftarkan</button>
+      <button class="btn btn-outline" onclick="resetDaftar()">🔄</button>
+    </div>
+  </div>
+
+  <!-- TIKET -->
+  <div id="tiket-area"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: ANTRIAN
+════════════════════════════════════════════ -->
+<div class="page" id="page-antrian">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div class="sec-title" style="margin:0">Antrian Aktif</div>
+    <button class="btn btn-sm btn-outline" onclick="panggilBerikutnya()">📣 Panggil</button>
+  </div>
+  <div class="card" id="antrian-list">
+    <div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">Tidak ada antrian</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: PERIKSA (DOKTER)
+════════════════════════════════════════════ -->
+<div class="page" id="page-periksa">
+  <!-- Pilih Pasien -->
+  <div class="form-group">
+    <label>Pilih Pasien dari Antrian</label>
+    <select id="p-pilih" onchange="pilihPasienPeriksa()">
+      <option value="">-- Pilih Pasien --</option>
+    </select>
+  </div>
+  <div id="p-info"></div>
+
+  <!-- Riwayat -->
+  <div id="p-riwayat-section" style="display:none;">
+    <div class="sec-title">Histori Kunjungan</div>
+    <div id="p-riwayat-list"></div>
+  </div>
+
+  <!-- Vital Sign -->
+  <div class="card">
+    <div class="card-title">📏 Tanda Vital</div>
+    <div class="vital-grid">
+      <div>
+        <div class="form-group"><label>TD (mmHg)</label><input type="text" id="v-td" placeholder="120/80"></div>
+      </div>
+      <div>
+        <div class="form-group"><label>Suhu (°C)</label><input type="number" id="v-suhu" placeholder="36.5" step="0.1"></div>
+      </div>
+      <div>
+        <div class="form-group"><label>Nadi</label><input type="number" id="v-nadi" placeholder="80"></div>
+      </div>
+      <div>
+        <div class="form-group"><label>SpO2 (%)</label><input type="number" id="v-spo2" placeholder="98"></div>
+      </div>
+      <div>
+        <div class="form-group"><label>BB (kg)</label><input type="number" id="v-bb" placeholder="60"></div>
+      </div>
+      <div>
+        <div class="form-group"><label>TB (cm)</label><input type="number" id="v-tb" placeholder="165"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analisa -->
+  <div class="card">
+    <div class="card-title">🩺 Analisa & Diagnosis</div>
+    <div class="form-group"><label>Anamnesa (Keluhan Subjektif)</label><textarea id="d-anamnesa" placeholder="Pasien mengeluh..."></textarea></div>
+    <div class="form-group"><label>Pemeriksaan Fisik</label><textarea id="d-fisik" placeholder="Pada pemeriksaan fisik..."></textarea></div>
+    <div class="form-group"><label>Diagnosis Utama (ICD-10) *</label><input type="text" id="d-icd" placeholder="mis. J06.9 - ISPA"></div>
+    <div class="form-group"><label>Diagnosis Sekunder</label><input type="text" id="d-icd2" placeholder="opsional"></div>
+    <div class="form-group"><label>Rencana Terapi</label><textarea id="d-plan" placeholder="Rencana penanganan..."></textarea></div>
+  </div>
+
+  <!-- Resep -->
+  <div class="card">
+    <div class="card-title">💊 Resep Obat</div>
+    <div id="p-resep-list"><div class="empty-text" style="color:var(--muted);font-size:.8rem;padding:4px 0">Belum ada obat.</div></div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="btn btn-outline btn-sm" onclick="tambahObatForm()">➕ Tambah Obat</button>
+      <button class="btn btn-sm" style="background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;font-weight:700" onclick="bukaSheetKhusus()">⭐ Obat Khusus</button>
+    </div>
+  </div>
+
+  <!-- Paket -->
+  <div class="card">
+    <div class="card-title">🏷️ Paket Harga</div>
+    <div class="paket-grid">
+      <div class="paket-card" id="pk2" onclick="pilihPaket(2,100000)">
+        <div class="paket-obat-lbl">Paket</div>
+        <div class="paket-num">2</div>
+        <div class="paket-obat-lbl">obat</div>
+        <div class="paket-price">Rp 100rb</div>
+        <div class="paket-check">✓ Dipilih</div>
+      </div>
+      <div class="paket-card" id="pk3" onclick="pilihPaket(3,120000)">
+        <div class="paket-obat-lbl">Paket</div>
+        <div class="paket-num">3</div>
+        <div class="paket-obat-lbl">obat</div>
+        <div class="paket-price">Rp 120rb</div>
+        <div class="paket-check">✓ Dipilih</div>
+      </div>
+      <div class="paket-card" id="pk4" onclick="pilihPaket(4,150000)">
+        <div class="paket-obat-lbl">Paket</div>
+        <div class="paket-num">4</div>
+        <div class="paket-obat-lbl">obat</div>
+        <div class="paket-price">Rp 150rb</div>
+        <div class="paket-check">✓ Dipilih</div>
+      </div>
+    </div>
+    <div id="billing-box" style="display:none;margin-top:10px;">
+      <div class="billing-box">
+        <div class="billing-label">Total Tagihan</div>
+        <div class="billing-total" id="billing-total">Rp 0</div>
+        <div class="billing-detail" id="billing-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="simpanPeriksa()">💾 Simpan & Kirim ke Apotek</button>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: APOTEK
+════════════════════════════════════════════ -->
+<div class="page" id="page-apotek">
+  <div class="sec-title">Antrian Resep</div>
+  <div id="resep-list">
+    <div class="card"><div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Tidak ada resep</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: STOK OBAT
+════════════════════════════════════════════ -->
+<div class="page" id="page-stok">
+  <div class="card">
+    <div class="card-title">📦 Stok Obat</div>
+    <div id="stok-list"></div>
+  </div>
+  <button class="btn btn-outline" style="margin-top:4px" onclick="bukaSheetStok()">➕ Tambah / Update Stok</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <div class="bnav-item active" onclick="goto('dashboard',this)">
+    <div class="bnav-icon">📊</div>Dashboard
+  </div>
+  <div class="bnav-item" onclick="goto('daftar',this)">
+    <div class="bnav-icon">📝</div>Daftar
+  </div>
+  <div class="bnav-item" onclick="goto('antrian',this)" style="position:relative">
+    <div class="bnav-icon">🔢</div>Antrian
+    <span class="bnav-badge" id="badge-antrian" style="display:none">0</span>
+  </div>
+  <div class="bnav-item" onclick="goto('periksa',this)">
+    <div class="bnav-icon">🩺</div>Periksa
+  </div>
+  <div class="bnav-item" onclick="goto('apotek',this)" style="position:relative">
+    <div class="bnav-icon">💊</div>Apotek
+    <span class="bnav-badge" id="badge-resep" style="display:none">0</span>
+  </div>
+  <div class="bnav-item" onclick="goto('stok',this)">
+    <div class="bnav-icon">📦</div>Stok
+  </div>
+</nav>
+
+<!-- SHEET: OBAT KHUSUS -->
+<div class="sheet-overlay" id="sheet-khusus">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⭐ Tambah Obat Khusus</div>
+    <div class="form-group"><label>Nama Obat *</label><input type="text" id="ok-nama" placeholder="mis. Cefixime, Azithromycin..."></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Aturan Pakai</label>
+        <select id="ok-sig"><option>3x1</option><option>2x1</option><option>1x1</option><option>3x2</option><option>Prn</option></select>
+      </div>
+      <div class="form-group"><label>Jumlah</label><input type="number" id="ok-jml" value="10" min="1" inputmode="numeric" oninput="previewKhusus()"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Satuan</label>
+        <select id="ok-sat"><option>Tablet</option><option>Kapsul</option><option>Botol</option><option>Ampul</option><option>Tube</option></select>
+      </div>
+      <div class="form-group"><label>Harga Satuan (Rp) *</label><input type="number" id="ok-harga" placeholder="15000" inputmode="numeric" oninput="previewKhusus()"></div>
+    </div>
+    <div id="ok-preview" style="display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:.68rem;color:#92400e;font-weight:700;text-transform:uppercase">Subtotal Obat Khusus</div>
+        <div style="font-size:1.2rem;font-weight:800;color:#78350f" id="ok-preview-val">Rp 0</div>
+      </div>
+      <span style="font-size:1.5rem;opacity:.4">⭐</span>
+    </div>
+    <div class="sec-title">Saran Cepat</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+      <span class="obat-pill" style="cursor:pointer;border:1px solid #6ee7b7" onclick="isiKhusus('Ambroxol 30mg','3x1',10,'Tablet',3500)">Ambroxol 30mg</span>
+      <span class="obat-pill" style="cursor:pointer;border:1px solid #6ee7b7" onclick="isiKhusus('Cefixime 100mg','2x1',10,'Kapsul',8000)">Cefixime 100mg</span>
+      <span class="obat-pill" style="cursor:pointer;border:1px solid #6ee7b7" onclick="isiKhusus('Azithromycin 500mg','1x1',3,'Tablet',12000)">Azithromycin</span>
+      <span class="obat-pill" style="cursor:pointer;border:1px solid #6ee7b7" onclick="isiKhusus('Lansoprazole 30mg','1x1',10,'Kapsul',5000)">Lansoprazole</span>
+      <span class="obat-pill" style="cursor:pointer;border:1px solid #6ee7b7" onclick="isiKhusus('Cetirizine 10mg','1x1',10,'Tablet',4000)">Cetirizine</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="tutupSheet('sheet-khusus')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanKhusus()">⭐ Tambahkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: DETAIL RESEP APOTEK -->
+<div class="sheet-overlay" id="sheet-resep-detail">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">💊 Detail Resep</div>
+    <div id="srd-content"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-outline" onclick="tutupSheet('sheet-resep-detail')">Tutup</button>
+      <button class="btn btn-primary" id="srd-btn-serahkan" onclick="serahkanDariSheet()">✅ Serahkan Obat</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: INVOICE -->
+<div class="sheet-overlay" id="sheet-invoice">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div id="invoice-content"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-outline" onclick="tutupSheet('sheet-invoice')">Tutup</button>
+      <button class="btn btn-primary" onclick="tutupSheet('sheet-invoice');showToast('🖨️ Print tersedia di versi desktop')">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHEET: TAMBAH STOK -->
+<div class="sheet-overlay" id="sheet-stok">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">📦 Tambah / Update Stok</div>
+    <div class="form-group"><label>Nama Obat *</label><input type="text" id="sk-nama" placeholder="Nama obat"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Satuan</label>
+        <select id="sk-sat"><option>Tablet</option><option>Kapsul</option><option>Botol</option><option>Ampul</option><option>Tube</option></select>
+      </div>
+      <div class="form-group"><label>Jumlah</label><input type="number" id="sk-jml" placeholder="0" inputmode="numeric"></div>
+    </div>
+    <div class="form-group"><label>Harga Satuan (Rp)</label><input type="number" id="sk-harga" placeholder="0" inputmode="numeric"></div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="tutupSheet('sheet-stok')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanStok()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══ DATA ════════════════════════════════════════════
+let pasienDB=[], antrianDB=[], rekamDB=[], resepDB=[], invoiceDB=[];
+let stokDB=[
+  {id:1,nama:'Paracetamol 500mg',kat:'Analgesik',sat:'Tablet',jml:200,harga:500,exp:'2026-12-31'},
+  {id:2,nama:'Amoxicillin 500mg',kat:'Antibiotik',sat:'Kapsul',jml:150,harga:1500,exp:'2026-10-01'},
+  {id:3,nama:'Antasida Doen',kat:'Antasida',sat:'Tablet',jml:100,harga:800,exp:'2027-03-15'},
+  {id:4,nama:'CTM 4mg',kat:'Antihistamin',sat:'Tablet',jml:200,harga:400,exp:'2026-09-30'},
+  {id:5,nama:'Vitamin C 500mg',kat:'Vitamin',sat:'Tablet',jml:300,harga:600,exp:'2027-06-01'},
+  {id:6,nama:'Betadine Salep',kat:'Topikal',sat:'Tube',jml:30,harga:12000,exp:'2026-08-20'},
+];
+let noRM=1001, noResep=5001, noInv=9001;
+let resepTemp=[], paketDipilih=null, currentResepIdx=null;
+let jenisKunjungan='baru', pasienLamaTerpilih=null;
+
+// ═══ CLOCK ════════════════════════════════════════════
+function updateClock(){
+  const n=new Date();
+  document.getElementById('hdr-clock').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock,1000); updateClock();
+
+// ═══ NAV ══════════════════════════════════════════════
+function goto(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+  if(id==='dashboard') updateDashboard();
+  if(id==='antrian') renderAntrian();
+  if(id==='apotek') renderResep();
+  if(id==='stok') renderStok();
+  if(id==='periksa') populatePilihPasien();
+  window.scrollTo(0,0);
+}
+
+// ═══ TOAST ════════════════════════════════════════════
+function showToast(msg,isErr=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=isErr?'#e76f51':'#2d6a4f';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══ SHEET ════════════════════════════════════════════
+function tutupSheet(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.sheet-overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+
+// ═══ PENDAFTARAN ══════════════════════════════════════
+function setJenis(j){
+  jenisKunjungan=j;
+  document.getElementById('jbaru').classList.toggle('active',j==='baru');
+  document.getElementById('jlama').classList.toggle('active',j==='lama');
+  document.getElementById('cari-section').style.display=j==='lama'?'block':'none';
+  if(j==='baru'){batalPilih();document.getElementById('form-section').style.display='block';}
+  else {if(!pasienLamaTerpilih) document.getElementById('form-section').style.display='none';}
+}
+
+function cariPasien(){
+  const q=document.getElementById('cari-lama-input').value.trim().toLowerCase();
+  const box=document.getElementById('cari-results');
+  if(q.length<2){box.innerHTML='';return;}
+  const hasil=pasienDB.filter(p=>p.nama.toLowerCase().includes(q)||(p.nik||'').includes(q)).slice(0,5);
+  if(!hasil.length){box.innerHTML=`<div class="search-results"><div style="padding:12px;font-size:.8rem;color:var(--muted);text-align:center">Pasien tidak ditemukan</div></div>`;return;}
+  box.innerHTML=`<div class="search-results">${hasil.map(p=>`
+    <div class="search-result-item" onclick="pilihPasienLama('${p.noRM}')">
+      <div class="sri-avatar">${p.jk==='Perempuan'?'👩':'👨'}</div>
+      <div><div class="sri-name">${p.nama}</div><div class="sri-meta">${p.nik||'-'} · ${p.penjamin}</div></div>
+      <div class="sri-rm">${p.noRM}</div>
+    </div>`).join('')}</div>`;
+}
+
+function pilihPasienLama(noRM){
+  const p=pasienDB.find(x=>x.noRM===noRM);
+  if(!p)return;
+  pasienLamaTerpilih=p;
+  document.getElementById('cari-results').innerHTML='';
+  document.getElementById('cari-lama-input').value=p.nama;
+  // Tampilkan info
+  const pb=document.getElementById('pasien-box');
+  pb.style.display='block';
+  document.getElementById('pb-avatar').textContent=p.jk==='Perempuan'?'👩':'👨';
+  document.getElementById('pb-nama').textContent=p.nama;
+  document.getElementById('pb-sub').textContent=`${p.noRM} · ${p.jk} · ${p.penjamin}`;
+  // Riwayat
+  const rv=rekamDB.filter(r=>r.noRM===noRM).reverse().slice(0,2);
+  document.getElementById('pb-riwayat').innerHTML=rv.length
+    ?'<div style="margin-top:8px;font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Riwayat Terakhir</div>'
+      +rv.map(r=>`<div style="background:#fff;border-radius:8px;padding:7px 10px;border-left:3px solid var(--green3);margin-bottom:5px;font-size:.75rem"><div style="font-weight:600">${r.icd}</div><div style="color:var(--muted)">${r.tgl} · ${r.dokter}</div></div>`).join('')
+    :'<div style="font-size:.75rem;color:var(--muted);margin-top:6px">Belum ada riwayat</div>';
+  // Isi form
+  document.getElementById('form-section').style.display='block';
+  document.getElementById('f-nama').value=p.nama;
+  document.getElementById('f-nik').value=p.nik||'';
+  document.getElementById('f-tgl').value=p.tgl||'';
+  document.getElementById('f-jk').value=p.jk;
+  document.getElementById('f-hp').value=p.hp||'';
+  document.getElementById('f-penjamin').value=p.penjamin||'Umum / Pribadi';
+  document.getElementById('f-keluhan').value='';
+  lockFields();
+  showToast(`✅ ${p.nama} — isi keluhan & dokter`);
+}
+
+function batalPilih(){
+  pasienLamaTerpilih=null;
+  document.getElementById('pasien-box').style.display='none';
+  document.getElementById('cari-lama-input').value='';
+  document.getElementById('cari-results').innerHTML='';
+  document.getElementById('form-section').style.display=jenisKunjungan==='lama'?'none':'block';
+  unlockFields(); resetFields();
+}
+function lockFields(){['f-nama','f-nik','f-tgl','f-hp'].forEach(id=>{const e=document.getElementById(id);e.readOnly=true;e.style.background='#f0f0ea';e.style.color='#888';});}
+function unlockFields(){['f-nama','f-nik','f-tgl','f-hp'].forEach(id=>{const e=document.getElementById(id);e.readOnly=false;e.style.background='';e.style.color='';});}
+function resetFields(){['f-nama','f-nik','f-tgl','f-hp','f-keluhan'].forEach(id=>document.getElementById(id).value='');}
+
+function daftarkan(){
+  const nama=document.getElementById('f-nama').value.trim();
+  const keluhan=document.getElementById('f-keluhan').value.trim();
+  if(!nama){showToast('⚠️ Nama wajib diisi',true);return;}
+  if(!keluhan){showToast('⚠️ Keluhan wajib diisi',true);return;}
+  const nik=document.getElementById('f-nik').value.trim();
+  const tgl=document.getElementById('f-tgl').value;
+  const jk=document.getElementById('f-jk').value;
+  const hp=document.getElementById('f-hp').value.trim();
+  const penjamin=document.getElementById('f-penjamin').value;
+  const dokter=document.getElementById('f-dokter').value;
+  const prioritas=document.getElementById('f-prioritas').value;
+  let noRMPasien, isNew=true;
+  if(jenisKunjungan==='lama'&&pasienLamaTerpilih){
+    noRMPasien=pasienLamaTerpilih.noRM; isNew=false;
+    const p=pasienDB.find(x=>x.noRM===noRMPasien);
+    if(p){p.keluhan=keluhan;p.status='Menunggu';}
+  } else {
+    noRMPasien='RM-'+String(noRM++).padStart(6,'0');
+    pasienDB.push({noRM:noRMPasien,nama,nik,tgl,jk,hp,penjamin,keluhan,dokter,prioritas,status:'Menunggu'});
+  }
+  const noAnt=antrianDB.length+1;
+  antrianDB.push({noAntrian:noAnt,noRM:noRMPasien,nama,keluhan,dokter,prioritas,status:'Menunggu'});
+  updateBadges(); updateDashboard();
+  // Tampilkan tiket
+  const warna=prioritas==='urgent'?'#fee2e2':prioritas==='lansia'?'#fef3c7':'#d1fae5';
+  document.getElementById('tiket-area').innerHTML=`
+    <div class="tiket" style="border-color:${prioritas==='urgent'?'#fca5a5':prioritas==='lansia'?'#fcd34d':'var(--green3)'};">
+      <div class="tiket-klinik">🏥 Klinik Andromeda</div>
+      <div class="tiket-sub">Jl. Sukabumi No. 1, Kota Sukabumi</div>
+      <div class="tiket-label">${isNew?'PASIEN BARU':'KUNJUNGAN ULANG'} — NOMOR ANTRIAN</div>
+      <div class="tiket-no">${String(noAnt).padStart(3,'0')}</div>
+      <span class="pill ${prioritas==='urgent'?'pill-red':prioritas==='lansia'?'pill-yellow':'pill-green'}" style="margin:6px 0 12px;display:inline-block">${prioritas.toUpperCase()}</span>
+      <div class="tiket-info"><span>No. RM</span><span>${noRMPasien}</span></div>
+      <div class="tiket-info"><span>Nama</span><span>${nama}</span></div>
+      <div class="tiket-info"><span>Dokter</span><span>${dokter}</span></div>
+      <div class="tiket-info"><span>Penjamin</span><span>${penjamin}</span></div>
+      <div class="tiket-info"><span>Keluhan</span><span style="max-width:150px;text-align:right">${keluhan}</span></div>
+      <div class="tiket-info"><span>Waktu</span><span>${new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span></div>
+    </div>`;
+  unlockFields(); showToast(`✅ ${nama} — Antrian No. ${noAnt}`);
+}
+function resetDaftar(){
+  jenisKunjungan='baru';
+  document.getElementById('jbaru').classList.add('active');
+  document.getElementById('jlama').classList.remove('active');
+  document.getElementById('cari-section').style.display='none';
+  document.getElementById('form-section').style.display='block';
+  document.getElementById('pasien-box').style.display='none';
+  pasienLamaTerpilih=null;
+  unlockFields(); resetFields();
+  document.getElementById('tiket-area').innerHTML='';
+}
+
+// ═══ ANTRIAN ══════════════════════════════════════════
+function renderAntrian(){
+  const aktif=antrianDB.filter(a=>a.status!=='Selesai');
+  const div=document.getElementById('antrian-list');
+  if(!aktif.length){div.innerHTML='<div class="empty"><div class="empty-icon">🎉</div><div class="empty-text">Tidak ada antrian</div></div>';return;}
+  div.innerHTML=aktif.map(a=>`
+    <div class="antrian-item">
+      <div class="antrian-num">${String(a.noAntrian).padStart(3,'0')}</div>
+      <div class="antrian-info">
+        <div class="antrian-name">${a.nama}</div>
+        <div class="antrian-meta">${a.noRM} · ${a.dokter}</div>
+        <div class="antrian-meta" style="margin-top:2px">${a.keluhan||'-'}</div>
+        <span class="pill ${a.status==='Dipanggil'?'pill-blue':a.prioritas==='urgent'?'pill-red':'pill-yellow'}" style="margin-top:4px;display:inline-block">${a.status}</span>
+      </div>
+      <div class="antrian-action">
+        <button class="btn btn-sm btn-primary" onclick="panggilPasien(${a.noAntrian})">📣</button>
+        <button class="btn btn-sm btn-outline" onclick="goto('periksa',document.querySelectorAll('.bnav-item')[3]);periksaPasienDari('${a.noRM}')">🩺</button>
+      </div>
+    </div>`).join('');
+}
+function panggilPasien(no){
+  const a=antrianDB.find(x=>x.noAntrian===no);
+  if(a){a.status='Dipanggil';renderAntrian();updateDashboard();showToast(`📣 Memanggil ${a.nama}`);}
+}
+function panggilBerikutnya(){
+  const next=antrianDB.find(a=>a.status==='Menunggu');
+  if(next)panggilPasien(next.noAntrian);
+  else showToast('Tidak ada antrian menunggu',true);
+}
+
+// ═══ PEMERIKSAAN ══════════════════════════════════════
+function populatePilihPasien(){
+  const sel=document.getElementById('p-pilih');
+  const aktif=antrianDB.filter(a=>a.status!=='Selesai');
+  sel.innerHTML='<option value="">-- Pilih Pasien --</option>'+aktif.map(a=>`<option value="${a.noRM}">${String(a.noAntrian).padStart(3,'0')} - ${a.nama}</option>`).join('');
+  resepTemp=[]; paketDipilih=null;
+  [2,3,4].forEach(n=>{const el=document.getElementById('pk'+n);if(el)el.classList.remove('selected');});
+  document.getElementById('billing-box').style.display='none';
+  renderResepForm();
+  document.getElementById('p-info').innerHTML='';
+  document.getElementById('p-riwayat-section').style.display='none';
+}
+function periksaPasienDari(noRM){
+  const sel=document.getElementById('p-pilih');
+  sel.value=noRM; pilihPasienPeriksa();
+}
+function pilihPasienPeriksa(){
+  const noRM=document.getElementById('p-pilih').value;
+  const box=document.getElementById('p-info');
+  const rvSec=document.getElementById('p-riwayat-section');
+  if(!noRM){box.innerHTML='';rvSec.style.display='none';return;}
+  const p=pasienDB.find(x=>x.noRM===noRM);
+  if(!p)return;
+  const umur=p.tgl?Math.floor((new Date()-new Date(p.tgl))/31557600000)+' th':'-';
+  box.innerHTML=`<div class="pasien-box">
+    <div class="pasien-box-top">
+      <div class="pasien-avatar">${p.jk==='Perempuan'?'👩':'👨'}</div>
+      <div>
+        <div class="pasien-nama">${p.nama}</div>
+        <div class="pasien-sub">${p.noRM} · ${p.jk} · ${umur}</div>
+      </div>
+      <span class="pill ${p.penjamin.includes('BPJS')?'pill-blue':'pill-green'}" style="margin-left:auto;flex-shrink:0">${p.penjamin.replace(' / Pribadi','')}</span>
+    </div>
+    <div style="font-size:.8rem"><strong>Keluhan:</strong> ${p.keluhan||'-'}</div>
+    ${p.alergi?`<div style="font-size:.78rem;background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:8px;margin-top:6px">⚠️ Alergi: ${p.alergi}</div>`:''}
+  </div>`;
+  // Riwayat
+  const rv=rekamDB.filter(r=>r.noRM===noRM).reverse();
+  if(rv.length){
+    rvSec.style.display='block';
+    document.getElementById('p-riwayat-list').innerHTML=rv.map((r,i)=>`
+      <div class="riwayat-item">
+        <div class="riwayat-header" onclick="toggleRv(${i})">
+          <div class="riwayat-num">${rv.length-i}</div>
+          <div class="riwayat-icd">${r.icd}</div>
+          <div class="riwayat-tgl">${r.tgl}</div>
+          <span style="color:var(--muted);font-size:.7rem;margin-left:4px" id="rvchev${i}">▼</span>
+        </div>
+        <div class="riwayat-body" id="rvbody${i}" style="display:none">
+          ${r.vitals&&r.vitals.td?`<div class="vital-grid" style="margin-bottom:10px;">
+            ${r.vitals.td?`<div class="vital-box"><div class="vital-val">${r.vitals.td}</div><div class="vital-lbl">TD</div></div>`:''}
+            ${r.vitals.suhu?`<div class="vital-box"><div class="vital-val">${r.vitals.suhu}°</div><div class="vital-lbl">Suhu</div></div>`:''}
+            ${r.vitals.nadi?`<div class="vital-box"><div class="vital-val">${r.vitals.nadi}</div><div class="vital-lbl">Nadi</div></div>`:''}
+          </div>`:''}
+          ${r.anamnesa?`<div class="rv-label">Anamnesa</div><div class="rv-content">${r.anamnesa}</div>`:''}
+          ${r.plan?`<div class="rv-label">Rencana Terapi</div><div class="rv-content">${r.plan}</div>`:''}
+          ${r.obat&&r.obat.filter(o=>o.nama).length?`<div class="rv-label">Obat Diberikan</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${r.obat.filter(o=>o.nama).map(o=>`<span class="obat-pill">${o.nama} (${o.sig})</span>`).join('')}</div>`:''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" style="flex:1" onclick="salinDiagnosis('${r.icd.replace(/'/g,"\\'")}','${(r.icd2||'').replace(/'/g,"\\'")}','${(r.plan||'').replace(/'/g,"\\'")}')">📋 Salin Diagnosis</button>
+            ${r.obat&&r.obat.filter(o=>o.nama).length?`<button class="btn btn-sm" style="flex:1;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7" onclick="salinObat(${i})">💊 Salin Obat</button>`:''}
+          </div>
+        </div>
+      </div>`).join('');
+  } else rvSec.style.display='none';
+}
+function toggleRv(i){
+  const b=document.getElementById('rvbody'+i);
+  const c=document.getElementById('rvchev'+i);
+  const open=b.style.display!=='none';
+  b.style.display=open?'none':'block';
+  c.textContent=open?'▼':'▲';
+}
+function salinDiagnosis(icd,icd2,plan){
+  document.getElementById('d-icd').value=icd;
+  document.getElementById('d-icd2').value=icd2;
+  document.getElementById('d-plan').value=plan;
+  showToast('📋 Diagnosis disalin!');
+  document.getElementById('d-icd').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function salinObat(histIdx){
+  const noRM=document.getElementById('p-pilih').value;
+  const rv=rekamDB.filter(r=>r.noRM===noRM).reverse();
+  const r=rv[histIdx];
+  if(!r||!r.obat)return;
+  r.obat.filter(o=>o.nama).forEach(o=>{
+    if(!resepTemp.find(x=>x.nama===o.nama))
+      resepTemp.push({nama:o.nama,sig:o.sig||'3x1',jml:parseInt(o.jml)||10,khusus:!!o.khusus,hargaSat:o.hargaSat||0,sat:o.sat||'Tablet'});
+  });
+  renderResepForm(); hitungBiaya();
+  showToast(`💊 ${r.obat.filter(o=>o.nama).length} obat disalin!`);
+}
+
+function tambahObatForm(){
+  resepTemp.push({nama:'',sig:'3x1',jml:10,khusus:false});
+  renderResepForm();
+}
+function hapusObat(i){resepTemp.splice(i,1);renderResepForm();hitungBiaya();}
+
+function renderResepForm(){
+  const div=document.getElementById('p-resep-list');
+  const obatOpts=stokDB.map(o=>`<option value="${o.nama}">${o.nama}</option>`).join('');
+  if(!resepTemp.length){div.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:4px 0">Belum ada obat.</div>';return;}
+  div.innerHTML=resepTemp.map((o,i)=>`
+    <div class="resep-obat-item" style="${o.khusus?'border-left:3px solid #fbbf24;padding-left:8px':''}">
+      <div style="flex:1;min-width:0">
+        ${o.khusus
+          ?`<div class="roi-name">${o.nama}<span class="roi-khusus">⭐ Khusus</span></div>
+             <div class="roi-meta">Rp ${(o.hargaSat||0).toLocaleString('id-ID')}/${o.sat} · Sub: <strong style="color:#92400e">Rp ${((o.hargaSat||0)*(o.jml||0)).toLocaleString('id-ID')}</strong></div>`
+          :`<select onchange="resepTemp[${i}].nama=this.value;renderResepForm()" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;font-family:inherit;background:#fff" data-si="${i}">
+              <option value="">-- Pilih Obat --</option>${obatOpts}
+            </select>
+            <div class="roi-meta" style="margin-top:4px">
+              <select onchange="resepTemp[${i}].sig=this.value" style="padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:.72rem;font-family:inherit;background:#fff">
+                <option>3x1</option><option>2x1</option><option>1x1</option><option>3x2</option><option>Prn</option>
+              </select>
+              <input type="number" value="${o.jml||10}" min="1" onchange="resepTemp[${i}].jml=parseInt(this.value)||1" style="width:50px;padding:4px 6px;border:1px solid var(--border);border-radius:6px;font-size:.72rem;margin-left:6px">
+            </div>`
+        }
+      </div>
+      <button onclick="hapusObat(${i})" style="background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.8rem;flex-shrink:0">✕</button>
+    </div>`).join('');
+  // restore select values
+  resepTemp.forEach((o,i)=>{
+    if(!o.khusus){
+      const sel=div.querySelector(`select[data-si="${i}"]`);
+      if(sel&&o.nama)sel.value=o.nama;
+    }
+  });
+}
+
+function pilihPaket(n,harga){
+  if(paketDipilih&&paketDipilih.n===n){
+    paketDipilih=null;
+    [2,3,4].forEach(x=>document.getElementById('pk'+x).classList.remove('selected'));
+    const adaKhusus=resepTemp.some(o=>o.khusus&&o.hargaSat);
+    if(!adaKhusus)document.getElementById('billing-box').style.display='none';
+    else hitungBiaya();
+    return;
+  }
+  paketDipilih={n,harga};
+  [2,3,4].forEach(x=>document.getElementById('pk'+x).classList.remove('selected'));
+  document.getElementById('pk'+n).classList.add('selected');
+  const stok=resepTemp.filter(o=>!o.khusus);
+  const khusus=resepTemp.filter(o=>o.khusus);
+  while(stok.length<n)stok.push({nama:'',sig:'3x1',jml:10,khusus:false});
+  resepTemp=[...stok.slice(0,n),...khusus];
+  renderResepForm(); hitungBiaya();
+  showToast(`🏷️ Paket ${n} Obat — Rp ${harga.toLocaleString('id-ID')} (praktek sudah termasuk)`);
+}
+
+function hitungBiaya(){
+  const khusus=resepTemp.filter(o=>o.khusus&&o.nama);
+  const totalKhusus=khusus.reduce((s,o)=>s+(parseInt(o.hargaSat||0)*parseInt(o.jml||0)),0);
+  const totalPaket=paketDipilih?paketDipilih.harga:0;
+  const total=totalPaket+totalKhusus;
+  if(!paketDipilih&&!totalKhusus){document.getElementById('billing-box').style.display='none';return;}
+  document.getElementById('billing-box').style.display='block';
+  document.getElementById('billing-total').textContent='Rp '+total.toLocaleString('id-ID');
+  document.getElementById('billing-detail').textContent=
+    (paketDipilih?`Paket ${paketDipilih.n} Obat Rp ${paketDipilih.harga.toLocaleString('id-ID')}`:'')
+    +(totalKhusus?`${paketDipilih?' + ':''}Obat Khusus Rp ${totalKhusus.toLocaleString('id-ID')}`:'')
+    +' · Biaya praktek sudah termasuk';
+  return total;
+}
+
+function simpanPeriksa(){
+  const noRM=document.getElementById('p-pilih').value;
+  if(!noRM){showToast('⚠️ Pilih pasien dulu',true);return;}
+  const icd=document.getElementById('d-icd').value.trim();
+  if(!icd){showToast('⚠️ Diagnosis wajib diisi',true);return;}
+  const p=pasienDB.find(x=>x.noRM===noRM);
+  const total=hitungBiaya()||0;
+  const rm={id:rekamDB.length+1,noRM,nama:p.nama,tgl:new Date().toLocaleDateString('id-ID'),dokter:p.dokter,
+    vitals:{td:document.getElementById('v-td').value,suhu:document.getElementById('v-suhu').value,
+      nadi:document.getElementById('v-nadi').value,spo2:document.getElementById('v-spo2').value,
+      bb:document.getElementById('v-bb').value,tb:document.getElementById('v-tb').value},
+    anamnesa:document.getElementById('d-anamnesa').value,fisik:document.getElementById('d-fisik').value,
+    icd,icd2:document.getElementById('d-icd2').value,plan:document.getElementById('d-plan').value,
+    obat:[...resepTemp],paket:paketDipilih,totalBiaya:total,status:resepTemp.length?'Menunggu Apotek':'Selesai'};
+  rekamDB.push(rm);
+  if(resepTemp.length){
+    const noR='RP-'+(noResep++);
+    resepDB.push({noResep:noR,noRM,nama:p.nama,dokter:p.dokter,icd,obat:[...resepTemp],paket:paketDipilih,totalBiaya:total,status:'Menunggu',rmId:rm.id});
+    const ant=antrianDB.find(a=>a.noRM===noRM);
+    if(ant)ant.status='Menunggu Apotek';
+    p.status='Menunggu Apotek';
+  } else {
+    const ant=antrianDB.find(a=>a.noRM===noRM);
+    if(ant)ant.status='Selesai'; p.status='Selesai';
+  }
+  updateBadges(); updateDashboard();
+  // Reset
+  resepTemp=[]; paketDipilih=null;
+  [2,3,4].forEach(n=>{const e=document.getElementById('pk'+n);if(e)e.classList.remove('selected');});
+  document.getElementById('billing-box').style.display='none';
+  ['v-td','v-suhu','v-nadi','v-spo2','v-bb','v-tb','d-anamnesa','d-fisik','d-icd','d-icd2','d-plan'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-pilih').value=''; document.getElementById('p-info').innerHTML='';
+  document.getElementById('p-riwayat-section').style.display='none';
+  renderResepForm();
+  showToast('✅ Rekam medis tersimpan'+(rm.obat.length?' — Resep dikirim ke apotek!':''));
+}
+
+// ═══ OBAT KHUSUS ══════════════════════════════════════
+function bukaSheetKhusus(){
+  ['ok-nama','ok-jml','ok-harga'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ok-jml').value='10';
+  document.getElementById('ok-preview').style.display='none';
+  document.getElementById('sheet-khusus').classList.add('open');
+}
+function previewKhusus(){
+  const j=parseInt(document.getElementById('ok-jml').value)||0;
+  const h=parseInt(document.getElementById('ok-harga').value)||0;
+  const sub=j*h;
+  const pv=document.getElementById('ok-preview');
+  if(sub>0){pv.style.display='flex';document.getElementById('ok-preview-val').textContent='Rp '+sub.toLocaleString('id-ID');}
+  else pv.style.display='none';
+}
+function isiKhusus(nama,sig,jml,sat,harga){
+  document.getElementById('ok-nama').value=nama;
+  document.getElementById('ok-sig').value=sig;
+  document.getElementById('ok-jml').value=jml;
+  document.getElementById('ok-sat').value=sat;
+  document.getElementById('ok-harga').value=harga;
+  previewKhusus();
+}
+function simpanKhusus(){
+  const nama=document.getElementById('ok-nama').value.trim();
+  const hargaSat=parseInt(document.getElementById('ok-harga').value)||0;
+  if(!nama){showToast('⚠️ Nama obat wajib',true);return;}
+  if(!hargaSat){showToast('⚠️ Harga wajib diisi',true);return;}
+  const jml=parseInt(document.getElementById('ok-jml').value)||10;
+  const sig=document.getElementById('ok-sig').value;
+  const sat=document.getElementById('ok-sat').value;
+  resepTemp.push({nama,sig,jml,sat,hargaSat,subtotal:hargaSat*jml,khusus:true});
+  renderResepForm(); hitungBiaya();
+  tutupSheet('sheet-khusus');
+  showToast(`⭐ ${nama} — Rp ${(hargaSat*jml).toLocaleString('id-ID')}`);
+}
+
+// ═══ APOTEK ═══════════════════════════════════════════
+function renderResep(){
+  const div=document.getElementById('resep-list');
+  if(!resepDB.length){div.innerHTML='<div class="card"><div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Tidak ada resep</div></div></div>';return;}
+  div.innerHTML=resepDB.map((r,i)=>`
+    <div class="card" style="border-left:4px solid ${r.status==='Selesai'?'var(--green3)':r.status==='Disiapkan'?'#60a5fa':'var(--warn)'}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.9rem">${r.nama}</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px">${r.noResep} · ${r.dokter}</div>
+          <div style="font-size:.78rem;margin-top:3px">${r.icd}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="pill ${r.status==='Selesai'?'pill-green':r.status==='Disiapkan'?'pill-blue':'pill-yellow'}">${r.status}</span>
+            ${r.paket?`<span class="pill pill-orange">Paket ${r.paket.n} Obat</span>`:''}
+            ${r.totalBiaya?`<span style="font-size:.72rem;font-weight:700;color:var(--green)">Rp ${r.totalBiaya.toLocaleString('id-ID')}</span>`:''}
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="lihatResep(${i})">👁 Detail</button>
+      </div>
+      ${r.status!=='Selesai'?`<div class="btn-row" style="margin-top:10px">
+        ${r.status==='Menunggu'?`<button class="btn btn-outline" onclick="siapkanResep(${i})">🔧 Siapkan</button>`:''}
+        ${r.status==='Disiapkan'?`<button class="btn btn-primary" onclick="serahkanResep(${i})">✅ Serahkan</button>`:''}
+      </div>`:''}
+    </div>`).join('');
+}
+function lihatResep(i){
+  currentResepIdx=i;
+  const r=resepDB[i];
+  document.getElementById('srd-content').innerHTML=`
+    <div style="background:var(--bg);border-radius:10px;padding:12px;margin-bottom:12px">
+      <div style="font-weight:700">${r.nama}</div>
+      <div style="font-size:.75rem;color:var(--muted)">${r.noRM} · ${r.dokter} · ${r.icd}</div>
+    </div>
+    <div class="sec-title">Daftar Obat</div>
+    ${r.obat.map(o=>{
+      const s=stokDB.find(x=>x.nama===o.nama);
+      const sub=o.khusus?(o.hargaSat*o.jml):(s?s.harga*o.jml:0);
+      return `<div class="resep-obat-item">
+        <div style="flex:1"><div class="roi-name">${o.nama||'(kosong)'}${o.khusus?'<span class="roi-khusus">⭐</span>':''}</div>
+        <div class="roi-meta">${o.sig} · ${o.jml} ${o.sat||s?.sat||'pcs'} · Rp ${sub.toLocaleString('id-ID')}</div></div>
+        <span class="pill ${!o.khusus&&s&&s.jml>=o.jml?'pill-green':'pill-yellow'}">${o.khusus?'Khusus':s&&s.jml>=o.jml?'Stok OK':'Cek'}</span>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:12px;background:var(--bg);border-radius:10px;padding:12px">
+      ${r.paket?`<div style="display:flex;justify-content:space-between;font-size:.82rem;padding:4px 0;border-bottom:1px dashed var(--border)"><span>🏷️ Paket ${r.paket.n} Obat</span><span style="font-weight:600">Rp ${r.paket.harga.toLocaleString('id-ID')}</span></div>`:''}
+      ${r.obat.filter(o=>o.khusus&&o.nama).map(o=>`<div style="display:flex;justify-content:space-between;font-size:.82rem;padding:4px 0;border-bottom:1px dashed var(--border)"><span>⭐ ${o.nama} ×${o.jml}</span><span style="font-weight:600;color:#92400e">Rp ${(o.hargaSat*o.jml).toLocaleString('id-ID')}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:.9rem;padding-top:8px"><span>TOTAL</span><span style="color:var(--green)">Rp ${(r.totalBiaya||0).toLocaleString('id-ID')}</span></div>
+    </div>
+    <span class="pill ${r.status==='Selesai'?'pill-green':r.status==='Disiapkan'?'pill-blue':'pill-yellow'}" style="margin-top:10px;display:inline-block">Status: ${r.status}</span>`;
+  document.getElementById('srd-btn-serahkan').style.display=r.status==='Disiapkan'?'block':'none';
+  document.getElementById('sheet-resep-detail').classList.add('open');
+}
+function siapkanResep(i){
+  resepDB[i].status='Disiapkan';
+  // Potong stok
+  resepDB[i].obat.filter(o=>!o.khusus&&o.nama).forEach(o=>{
+    const s=stokDB.find(x=>x.nama===o.nama);
+    if(s)s.jml=Math.max(0,s.jml-parseInt(o.jml||0));
+  });
+  updateBadges(); renderResep(); updateDashboard();
+  showToast('🔧 Resep sedang disiapkan...');
+}
+function serahkanResep(i){currentResepIdx=i;serahkanDariSheet();}
+function serahkanDariSheet(){
+  if(currentResepIdx===null)return;
+  const r=resepDB[currentResepIdx];
+  r.status='Selesai';
+  const p=pasienDB.find(x=>x.noRM===r.noRM);
+  if(p)p.status='Selesai';
+  const ant=antrianDB.find(a=>a.noRM===r.noRM);
+  if(ant)ant.status='Selesai';
+  const rm=rekamDB.find(x=>x.noRM===r.noRM&&x.status!=='Selesai');
+  if(rm)rm.status='Selesai';
+  // Buat invoice
+  const noI='INV-'+(noInv++);
+  const khususTotal=r.obat.filter(o=>o.khusus).reduce((s,o)=>s+(o.hargaSat*o.jml),0);
+  const inv={noInvoice:noI,noRM:r.noRM,nama:r.nama,dokter:r.dokter,icd:r.icd,penjamin:p?.penjamin||'Umum',
+    paket:r.paket,obat:r.obat,totalBiaya:r.totalBiaya||0,khususTotal,
+    tgl:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),
+    waktu:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),status:'Lunas'};
+  invoiceDB.push(inv);
+  updateBadges(); updateDashboard();
+  tutupSheet('sheet-resep-detail');
+  renderResep();
+  showToast(`✅ Obat diserahkan — Invoice ${noI} dibuat!`);
+  setTimeout(()=>tampilInvoice(invoiceDB.length-1),500);
+}
+function tampilInvoice(i){
+  const inv=invoiceDB[i];
+  document.getElementById('invoice-content').innerHTML=`
+    <div class="invoice-hdr">
+      <div style="font-size:.7rem;opacity:.75;letter-spacing:.08em;text-transform:uppercase">Kwitansi / Invoice</div>
+      <div style="font-size:1rem;font-weight:700;margin:2px 0">🏥 Klinik Andromeda</div>
+      <div style="font-size:.72rem;opacity:.8">Jl. Sukabumi No. 1, Kota Sukabumi</div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:.72rem;opacity:.85">
+        <span>${inv.noInvoice}</span><span>📅 ${inv.tgl}</span>
+      </div>
+    </div>
+    <div class="invoice-body">
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:.8rem">
+        <div style="font-weight:700">${inv.nama}</div>
+        <div style="color:var(--muted);margin-top:2px">${inv.noRM} · ${inv.penjamin} · ${inv.dokter}</div>
+        <div style="margin-top:2px"><strong>Dx:</strong> ${inv.icd}</div>
+      </div>
+      <div style="font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Rincian Biaya</div>
+      ${inv.paket?`<div class="invoice-row"><span>🏷️ Paket ${inv.paket.n} Obat <span style="font-size:.68rem;color:var(--muted)">(biaya praktek termasuk)</span></span><span style="font-weight:600">Rp ${inv.paket.harga.toLocaleString('id-ID')}</span></div>`:''}
+      ${inv.obat.filter(o=>o.khusus&&o.nama).map(o=>`<div class="invoice-row"><span>⭐ ${o.nama} ×${o.jml}</span><span style="font-weight:600;color:#92400e">Rp ${(o.hargaSat*o.jml).toLocaleString('id-ID')}</span></div>`).join('')}
+      <div class="invoice-total">
+        <span>TOTAL BAYAR</span>
+        <span class="invoice-total-val">${inv.penjamin==='BPJS Kesehatan'?'Rp 0 (BPJS)':'Rp '+(inv.totalBiaya||0).toLocaleString('id-ID')}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+        <div style="border:1px dashed var(--border);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.65rem;color:var(--muted);margin-bottom:26px">Pasien / Wali</div>
+          <div style="border-top:1px solid #999;padding-top:5px;font-size:.72rem;font-weight:600">(${inv.nama})</div>
+        </div>
+        <div style="border:1px dashed var(--border);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.65rem;color:var(--muted);margin-bottom:26px">Petugas Klinik</div>
+          <div style="border-top:1px solid #999;padding-top:5px;font-size:.72rem;font-weight:600">(Klinik Andromeda)</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;background:var(--green4);border-left:3px solid var(--green2);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.72rem;color:#065f46">
+        ⚕️ Terima kasih telah mempercayakan kesehatan Anda. Simpan kwitansi ini sebagai bukti pembayaran.
+      </div>
+    </div>`;
+  document.getElementById('sheet-invoice').classList.add('open');
+}
+
+// ═══ STOK ══════════════════════════════════════════════
+function renderStok(){
+  const div=document.getElementById('stok-list');
+  const today=new Date();
+  div.innerHTML=stokDB.map(o=>{
+    const exp=o.exp?new Date(o.exp):null;
+    const kritis=o.jml<=10;
+    const expired=exp&&exp<today;
+    const dot=kritis||expired?'#ef4444':o.jml<=20?'#f59e0b':'#22c55e';
+    return `<div class="stok-item">
+      <div class="stok-dot" style="background:${dot}"></div>
+      <div class="stok-info">
+        <div class="stok-name">${o.nama}</div>
+        <div class="stok-sub">${o.kat} · ${o.sat} · Rp ${o.harga.toLocaleString('id-ID')}${expired?' · <span style="color:#ef4444">Kadaluarsa</span>':''}</div>
+      </div>
+      <div>
+        <div class="stok-num" style="color:${kritis?'#ef4444':o.jml<=20?'#f59e0b':'var(--text)'}">${o.jml}</div>
+        <span class="pill ${kritis?'pill-red':o.jml<=20?'pill-yellow':'pill-green'}" style="font-size:.6rem">${kritis?'Kritis':o.jml<=20?'Sedikit':'OK'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function bukaSheetStok(){
+  ['sk-nama','sk-jml','sk-harga'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('sheet-stok').classList.add('open');
+}
+function simpanStok(){
+  const nama=document.getElementById('sk-nama').value.trim();
+  if(!nama){showToast('⚠️ Nama obat wajib',true);return;}
+  const jml=parseInt(document.getElementById('sk-jml').value)||0;
+  const harga=parseInt(document.getElementById('sk-harga').value)||0;
+  const sat=document.getElementById('sk-sat').value;
+  const ex=stokDB.find(s=>s.nama.toLowerCase()===nama.toLowerCase());
+  if(ex){ex.jml+=jml;showToast('✅ Stok diperbarui: '+nama);}
+  else{stokDB.push({id:stokDB.length+1,nama,kat:'Lain-lain',sat,jml,harga,exp:null});showToast('✅ Obat baru ditambahkan!');}
+  renderStok(); tutupSheet('sheet-stok');
+}
+
+// ═══ DASHBOARD ════════════════════════════════════════
+function updateDashboard(){
+  document.getElementById('st-total').textContent=pasienDB.length;
+  document.getElementById('st-antrian').textContent=antrianDB.filter(a=>a.status!=='Selesai').length;
+  document.getElementById('st-resep').textContent=resepDB.filter(r=>r.status!=='Selesai').length;
+  document.getElementById('st-selesai').textContent=pasienDB.filter(p=>p.status==='Selesai').length;
+  // Antrian
+  const aktif=antrianDB.filter(a=>a.status!=='Selesai').slice(0,3);
+  document.getElementById('dash-antrian').innerHTML=aktif.length
+    ?aktif.map(a=>`<div class="antrian-item">
+        <div class="antrian-num">${String(a.noAntrian).padStart(3,'0')}</div>
+        <div class="antrian-info"><div class="antrian-name">${a.nama}</div>
+          <div class="antrian-meta">${a.dokter} · <span class="pill ${a.status==='Dipanggil'?'pill-blue':'pill-yellow'}">${a.status}</span></div></div>
+      </div>`).join('')
+    :'<div class="empty"><div class="empty-icon">🙌</div><div class="empty-text">Tidak ada antrian</div></div>';
+  // Resep
+  const rp=resepDB.filter(r=>r.status!=='Selesai').slice(0,3);
+  document.getElementById('dash-resep').innerHTML=rp.length
+    ?rp.map(r=>`<div class="antrian-item">
+        <div style="flex:1;min-width:0"><div class="antrian-name">${r.nama}</div>
+          <div class="antrian-meta">${r.noResep} · ${r.obat.length} obat · <span class="pill ${r.status==='Disiapkan'?'pill-blue':'pill-yellow'}">${r.status}</span></div></div>
+        <button class="btn btn-sm btn-outline" onclick="lihatResep(${resepDB.indexOf(r)})">👁</button>
+      </div>`).join('')
+    :'<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Apotek clear</div></div>';
+}
+function updateBadges(){
+  const na=antrianDB.filter(a=>a.status!=='Selesai').length;
+  const nr=resepDB.filter(r=>r.status!=='Selesai').length;
+  const ba=document.getElementById('badge-antrian');
+  const br=document.getElementById('badge-resep');
+  if(ba){ba.textContent=na;ba.style.display=na?'block':'none';}
+  if(br){br.textContent=nr;br.style.display=nr?'block':'none';}
+  const nb=document.getElementById('notif-badge');
+  if(nb)nb.textContent=na+nr||'';
+}
+
+// ═══ INIT ════════════════════════════════════════════
+renderStok(); updateDashboard();
+</script>
+</body>
+</html>
